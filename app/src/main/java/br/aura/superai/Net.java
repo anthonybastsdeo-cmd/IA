@@ -4,7 +4,7 @@ import org.json.*;
 final class Net {
     static JSONObject json(String url,String auth,JSONObject data)throws Exception{
         URL u=new URL(url);if(!"https".equals(u.getProtocol()))throw new IOException("HTTPS obrigatório");
-        HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(90000);c.setRequestProperty("User-Agent","AURA-Super-AI/1.2 (educational Android prototype)");c.setRequestProperty("Accept","application/json");
+        HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(12000);c.setReadTimeout(120000);c.setRequestProperty("User-Agent","AURA-Super-AI/1.3 (educational Android prototype)");c.setRequestProperty("Accept","application/json");
         if(auth!=null)c.setRequestProperty("Authorization",auth);
         try{if(data!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
             int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream()){return new JSONObject(read(in,1_500_000));}
