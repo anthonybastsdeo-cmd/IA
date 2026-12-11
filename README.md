@@ -1,11 +1,7 @@
-# AURA Super AI 1.2 — Android Alpha
+# AURA Embedded 1.4 alpha
 
-Projeto experimental independente do launcher. Android ARM64, 31 modelos GGUF no catálogo, roteador Neural Core com Flash, Pro, Ultra e Omega, downloads SHA-256, memória local SQLite, recuperação textual RAG, pesquisa opcional na Wikipédia, integração Android por compartilhamento de texto e superfície Liquid Glass procedural.
+Edição local independente de Cloud 1.3. Modelo de linguagem Qwen2.5-0.5B-Instruct Q4_K_M oficial (Apache-2.0), incorporado durante o build, verificado por SHA-256. Não usa INTERNET, API, servidor, pesquisa ou download adicional. llama.cpp b5046 (MIT). APK esperado ~500 MB; preparação inicial copia o modelo para armazenamento interno, portanto reserve 1,2 GB livres. Um modelo real, não um conselho. Os quatro comprimentos de resposta não representam quatro níveis de inteligência. Modelo experimental, não equivale ao ChatGPT; pode errar e suas proteções são limitadas. Não usar em decisões de alto risco. Não foi validado em dispositivo.
 
-O catálogo não contém os pesos nem implica 31 modelos testados. Baixe individualmente modelos autorizados, consulte suas licenças e prefira os pequenos em celulares com 4 GB de RAM. Nenhuma credencial está incorporada. Sem gateway configurado o modo online de inferência permanece indisponível. O aplicativo não foi validado em dispositivo, e prompts de segurança não substituem moderação. Não se garante equivalência a modelos comerciais.
-
-## Build
-A aba Actions contém Build Android APK. Um push em main dispara o build. O artefato AURA-Super-AI-1.2-debug-arm64 contém APK debug assinado e SHA256SUMS quando o build termina com sucesso. Não é uma versão de produção.
-
-## Licenças
-Código próprio MIT; llama.cpp MIT. Os modelos seguem suas licenças independentes; consulte MODELS.md e os respectivos model cards. Nenhum peso é redistribuído.
+Fonte: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+Revisão dos pesos: 6dd44a1fb35d11b5d1b28902876ce3cc9e882d0e
+A compilação baixa os pesos, inclui licença e verifica o asset no APK. Não há pesos no Git.

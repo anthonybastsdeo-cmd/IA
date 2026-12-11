@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Build Embedded APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [embedded-1.4]
 permissions:
   contents: read
 jobs:
@@ -24,22 +24,40 @@ jobs:
           gradle-version: '8.9'
       - name: Install Android toolchain
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
-      - name: Core and server tests
-        run: python3 -m unittest discover -s tests -v && bash tests/test_core.sh
-      - name: Build APK
-        env:
-          AURA_GATEWAY: ${{ vars.AURA_GATEWAY }}
-        run: gradle --no-daemon :app:assembleDebug -PauraGateway="$AURA_GATEWAY"
-      - name: APK checksum
+      - name: Obtain and verify official model
         run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/6dd44a1fb35d11b5d1b28902876ce3cc9e882d0e/qwen2.5-0.5b-instruct-q4_k_m.gguf' -o app/src/main/assets/model.gguf
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  app/src/main/assets/model.gguf' | sha256sum -c -
+          cp /usr/share/common-licenses/Apache-2.0 app/src/main/assets/QWEN-LICENSE.txt
+          printf '%s\n' 'Qwen2.5-0.5B-Instruct-GGUF by Qwen, Apache-2.0' 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF' > app/src/main/assets/MODEL-NOTICE.txt
+      - name: Unit tests
+        run: bash tests/test_core.sh
+      - name: Build APK
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK, embedded model and native library
+        run: |
+          set -euo pipefail
           cd app/build/outputs/apk/debug
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app-debug.apk
-          mv app-debug.apk AURA-Super-AI-1.2-debug-arm64.apk
-          sha256sum AURA-Super-AI-1.2-debug-arm64.apk > SHA256SUMS
+          mv app-debug.apk AURA-Embedded-1.4-debug.apk
+          python3 - <<'PY'
+          import hashlib, zipfile
+          with zipfile.ZipFile('AURA-Embedded-1.4-debug.apk') as z:
+              with z.open('assets/model.gguf') as model:
+                  h=hashlib.file_digest(model,'sha256').hexdigest()
+              assert h=='74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db'
+              assert 'lib/arm64-v8a/libaura_jni.so' in z.namelist()
+              assert 'assets/QWEN-LICENSE.txt' in z.namelist()
+              print('Verified model asset and ARM64 JNI library')
+          PY
+          sha256sum AURA-Embedded-1.4-debug.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: AURA-Super-AI-1.2-debug-arm64
+          name: AURA-Embedded-1.4-debug
+          compression-level: 0
           path: |
-            app/build/outputs/apk/debug/AURA-Super-AI-1.2-debug-arm64.apk
+            app/build/outputs/apk/debug/AURA-Embedded-1.4-debug.apk
             app/build/outputs/apk/debug/SHA256SUMS
           if-no-files-found: error
