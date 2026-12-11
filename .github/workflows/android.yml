@@ -35,7 +35,7 @@ jobs:
           cd app/build/outputs/apk/debug
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app-debug.apk
           mv app-debug.apk AURA-Super-AI-1.3-cloud-debug.apk
-          sha256sum AURA-Super-AI-1.3-debug-arm64.apk > SHA256SUMS
+          sha256sum AURA-Super-AI-1.3-cloud-debug.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: AURA-Super-AI-1.2-debug-arm64
