@@ -38,8 +38,8 @@ jobs:
           sha256sum AURA-Super-AI-1.3-cloud-debug.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: AURA-Super-AI-1.2-debug-arm64
+          name: AURA-Super-AI-1.3-cloud-debug
           path: |
-            app/build/outputs/apk/debug/AURA-Super-AI-1.2-debug-arm64.apk
+            app/build/outputs/apk/debug/AURA-Super-AI-1.3-cloud-debug.apk
             app/build/outputs/apk/debug/SHA256SUMS
           if-no-files-found: error
